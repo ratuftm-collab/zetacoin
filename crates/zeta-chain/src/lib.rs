@@ -15,3 +15,26 @@ pub use genesis::{GenesisBuilder, GenesisConfig};
 
 pub mod chainstate;
 pub use chainstate::{ChainState, ChainStateStorage, MemoryChainStateStorage};
+
+pub mod events;
+pub use events::{BlockEvent, EventPublisher, MemoryEventPublisher};
+
+pub mod index;
+pub use index::{BlockIndex, MemoryBlockIndex};
+
+pub mod orphan;
+pub use orphan::{MemoryOrphanPool, OrphanPool};
+
+pub mod fork;
+pub use fork::{DefaultForkManager, ForkManager};
+
+pub mod validator;
+pub use validator::{BlockValidator, DefaultBlockValidator, ValidationError};
+
+pub mod pipeline;
+pub use pipeline::{
+    ImportContext, ImportResult, Pipeline, PipelineError, PipelineStage, StageResult,
+};
+
+pub mod chain_manager;
+pub use chain_manager::{BlockImportPipeline, ChainManager, DefaultChainManager};
