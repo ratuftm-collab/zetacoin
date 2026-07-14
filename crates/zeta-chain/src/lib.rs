@@ -16,6 +16,13 @@ pub use genesis::{GenesisBuilder, GenesisConfig};
 pub mod chainstate;
 pub use chainstate::{ChainState, ChainStateStorage, MemoryChainStateStorage};
 
+pub mod storage;
+pub use storage::{
+    BlockIndexStorage, BlockStorage, ChainMetadata, Coin, HeaderStorage, MemoryBlockStorage,
+    MemoryHeaderStorage, MemoryMetadataStorage, MemoryUTXOStorage, MemoryUndoStorage,
+    MemoryWriteBatch, MetadataStorage, UTXOStorage, UndoRecord, UndoStorage, WriteBatch,
+};
+
 pub mod events;
 pub use events::{BlockEvent, EventPublisher, MemoryEventPublisher};
 
