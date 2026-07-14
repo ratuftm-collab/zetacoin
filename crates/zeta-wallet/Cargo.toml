@@ -1,0 +1,19 @@
+[package]
+name = "zeta-wallet"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+documentation.workspace = true
+
+[dependencies]
+zeta-common = { path = "../zeta-common" }
+zeta-crypto = { path = "../zeta-crypto" }
+zeta-address = { path = "../zeta-address" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]

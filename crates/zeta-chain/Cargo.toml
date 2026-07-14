@@ -1,0 +1,20 @@
+[package]
+name = "zeta-chain"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+documentation.workspace = true
+
+[dependencies]
+zeta-common = { path = "../zeta-common" }
+zeta-crypto = { path = "../zeta-crypto" }
+zeta-merkle = { path = "../zeta-merkle" }
+zeta-block = { path = "../zeta-block" }
+zeta-storage = { path = "../zeta-storage" }
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]

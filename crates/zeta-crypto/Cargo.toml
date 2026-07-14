@@ -1,0 +1,36 @@
+[package]
+name = "zeta-crypto"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description = "Cryptographic primitives for Zeta Coin: ed25519, blake3, bech32m (no blockchain logic)."
+license.workspace = true
+repository.workspace = true
+documentation.workspace = true
+
+[dependencies]
+# Core workspace primitives
+zeta-common = { path = "../zeta-common" }
+
+# Ed25519 signing
+ed25519-dalek = { workspace = true, features = ["std"] }
+
+# BLAKE3 hashing
+blake3 = { workspace = true }
+
+# Bech32m address encoding
+bech32 = { workspace = true }
+
+# CSPRNG access - use rand 0.7 to align with ed25519-dalek's rand_core
+rand = { workspace = true }
+
+# Zeroization helper for secret material
+zeroize = { workspace = true }
+
+# Hex encoding used by runtime code
+hex = { workspace = true }
+
+[dev-dependencies]
+
+[package.metadata]
+# See DEPENDENCIES.md for rationale and replacement options.

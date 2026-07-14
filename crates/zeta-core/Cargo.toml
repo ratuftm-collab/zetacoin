@@ -1,0 +1,13 @@
+[package]
+name = "zeta-core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+documentation.workspace = true
+description = "Unified foundation crate that re-exports zeta-common and zeta-crypto public APIs."
+
+[dependencies]
+zeta-common = { path = "../zeta-common" }
+zeta-crypto = { path = "../zeta-crypto" }

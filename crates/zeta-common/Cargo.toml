@@ -1,0 +1,19 @@
+[package]
+name = "zeta-common"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description = "Common primitives and types for Zeta Coin (no blockchain logic)."
+license.workspace = true
+repository.workspace = true
+documentation.workspace = true
+
+[dependencies]
+# No external dependencies by design to keep this crate minimal.
+# If serialization is required across the workspace, rely on higher-level crates or feature gates.
+
+[dev-dependencies]
+# No dev-deps required for unit tests beyond std
+
+[package.metadata]
+# Co-authored-by trailer is added by commit messages (outside of this file).

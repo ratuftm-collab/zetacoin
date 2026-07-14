@@ -1,0 +1,45 @@
+[workspace]
+members = [
+    "crates/zeta-common",
+    "crates/zeta-crypto",
+    "crates/zeta-wallet",
+    "crates/zeta-address",
+    "crates/zeta-transaction",
+    "crates/zeta-merkle",
+    "crates/zeta-block",
+    "crates/zeta-chain",
+    "crates/zeta-storage",
+    "crates/zeta-consensus",
+    "crates/zeta-miner",
+    "crates/zeta-network",
+    "crates/zeta-node",
+    "crates/zeta-rpc",
+    "crates/zeta-cli",
+    "crates/zeta-core",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0-alpha"
+edition = "2021"
+authors = ["Zeta Coin Contributors"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/zetacoin/zetacoin"
+homepage = "https://zetacoin.io"
+documentation = "https://docs.zetacoin.io"
+
+[workspace.dependencies]
+tokio = { version = "1.35", features = ["full"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "1.0"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+rand = "0.7"
+hex = "0.4"
+rocksdb = "0.21"
+clap = { version = "4.4", features = ["derive"] }
+ed25519-dalek = "1.0.1"
+blake3 = "1.4"
+bech32 = "0.8"
+zeroize = "1.5"

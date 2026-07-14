@@ -1,0 +1,19 @@
+[package]
+name = "zeta-miner"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+documentation.workspace = true
+
+[dependencies]
+zeta-common = { path = "../zeta-common" }
+zeta-block = { path = "../zeta-block" }
+zeta-crypto = { path = "../zeta-crypto" }
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
