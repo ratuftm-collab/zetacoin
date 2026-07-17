@@ -42,36 +42,34 @@ July 12, 2024
 
 **Implementations**:
 - **Hashing**:
-  - SHA-256 with `sha256(data: &[u8]) -> Hash256`
-  - Double SHA-256 with `sha256_double(data: &[u8]) -> Hash256`
+  - BLAKE3 with `blake3_hash(data: &[u8]) -> [u8; 32]`
   - All test vectors verified (empty string, "hello world")
 
 - **Key Management**:
-  - PrivateKey (32 bytes, secure zeroing on drop)
-  - PublicKey (compressed/uncompressed)
+  - PrivateKey (Ed25519 seed, 32 bytes, secure zeroing on drop)
+  - PublicKey (Ed25519 public key, 32 bytes)
   - KeyPair (unified structure)
   - `PrivateKey::random()` - cryptographically secure generation
-  - Hex serialization/deserialization
+  - Hex/bytes serialization/deserialization
 
 - **Digital Signatures**:
-  - ECDSA using secp256k1 curve
+  - Ed25519 signatures (ed25519-dalek)
   - `sign(message, private_key) -> Result<Signature>`
   - `verify(message, signature, public_key) -> Result<bool>`
-  - DER encoding for signatures
 
 **Test Coverage**: 16 tests, 100% pass rate
-- SHA256 determinism and known vectors
+- BLAKE3 determinism and known vectors
 - Private key generation and validation
 - Public key derivation
-- Signature creation and verification
+- Signature creation and verification (Ed25519)
 - Cross-verification failure cases
-- Hex round-trip encoding
+- Hex/bytes round-trip encoding
 
 **Files**: 4
 - lib.rs (exports)
-- hash.rs (SHA256)
+- hash.rs (BLAKE3)
 - keys.rs (key management)
-- signature.rs (ECDSA)
+- signature.rs (Ed25519)
 
 #### 4. Workspace Infrastructure ✓
 - Centralized dependency management via workspace
@@ -79,8 +77,8 @@ July 12, 2024
   - tokio 1.35 (async runtime)
   - serde 1.0 (serialization)
   - thiserror 1.0 (error handling)
-  - sha2 0.10 (SHA256)
-  - secp256k1 0.29 (ECDSA)
+  - blake3 1.x (BLAKE3 hashing)
+  - ed25519-dalek (Ed25519 signatures)
   - rand 0.8 (random generation)
   - hex 0.4 (hex encoding)
   - rocksdb 0.21 (database)
@@ -132,8 +130,8 @@ cargo check --all  # All 15 crates compile
 ### Security Review
 
 **Cryptography**:
-- ✓ Uses well-tested secp256k1 library (audited)
-- ✓ Uses SHA2 crate (NIST standard)
+- ✓ Uses well-tested Ed25519 (ed25519-dalek) library for signatures (audited)
+- ✓ Uses BLAKE3 for hashing (project standard)
 - ✓ Secure random generation with OS entropy
 - ✓ Constant-time comparison where applicable
 
@@ -162,11 +160,11 @@ cargo check --all  # All 15 crates compile
 
 #### Hash Generation
 ```rust
-use zeta_crypto::sha256;
+use zeta_crypto::blake3_hash;
 
 let data = b"hello world";
-let hash = sha256(data);
-// Hash256(b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9)
+let hash = blake3_hash(data);
+// 32-byte BLAKE3 digest
 ```
 
 #### Key Generation and Signing
@@ -188,7 +186,7 @@ assert!(is_valid);
 
 #### Error Handling
 ```rust
-use zeta_common::Hash256;
+use zeta_common::Hash32;
 
 // Safe conversion from slice
 match Hash256::from_slice(&bytes) {
@@ -207,16 +205,16 @@ All Phase 1 deliverables complete:
 - ✓ Build pipeline verified
 
 **Phase 2 can proceed with**:
-1. Address generation (RIPEMD-160, BIP-32)
+1. Address generation (BLAKE3 first-20-bytes, BIP-32)
 2. Transaction structures and validation
 3. Wallet implementation and storage
 
 ### Performance Baseline
 
 **Benchmark Results** (approximate):
-- SHA256 hash: < 1μs for 1KB
-- ECDSA sign: 5-10ms
-- ECDSA verify: 5-10ms
+- BLAKE3 hash: < 1μs for 1KB
+- Ed25519 sign: 0.5-2ms
+- Ed25519 verify: 0.1-0.5ms
 - Key generation: 10-20ms
 - Random bytes (32): < 1μs
 

@@ -7,14 +7,44 @@ license.workspace = true
 repository.workspace = true
 documentation.workspace = true
 
+[[bin]]
+name = "zetad"
+path = "src/main.rs"
+
 [dependencies]
-zeta-common = { path = "../zeta-common" }
-zeta-chain = { path = "../zeta-chain" }
-zeta-network = { path = "../zeta-network" }
-zeta-rpc = { path = "../zeta-rpc" }
-serde.workspace = true
-thiserror.workspace = true
-tracing.workspace = true
-tokio.workspace = true
+# Internal crates
+zeta-common   = { path = "../zeta-common" }
+zeta-block    = { path = "../zeta-block" }
+zeta-chain    = { path = "../zeta-chain" }
+zeta-mempool  = { path = "../zeta-mempool" }
+zeta-miner    = { path = "../zeta-miner" }
+zeta-p2p      = { path = "../zeta-p2p" }
+zeta-rpc      = { path = "../zeta-rpc" }
+
+# Async
+tokio         = { workspace = true }
+async-trait   = "0.1"
+
+# Serialization
+serde         = { workspace = true }
+serde_json    = { workspace = true }
+
+# Error handling
+thiserror     = { workspace = true }
+
+# Encoding
+hex           = "0.4"
+blake3        = { workspace = true }
+
+# Logging
+tracing                 = { workspace = true }
+tracing-subscriber      = { workspace = true, features = ["env-filter"] }
 
 [dev-dependencies]
+# Test utilities
+tokio = { workspace = true, features = ["test-util"] }
+hyper = { version = "0.14", features = ["full"] }
+serde_json = { workspace = true }
+# Dev-only helpers used by integration tests
+num_cpus = "1.16"
+zeta-crypto = { path = "../zeta-crypto" }

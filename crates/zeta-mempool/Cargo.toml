@@ -1,0 +1,17 @@
+[package]
+name = "zeta-mempool"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+documentation.workspace = true
+
+[dependencies]
+zeta-common = { path = "../zeta-common" }
+zeta-block = { path = "../zeta-block" }
+zeta-chain = { path = "../zeta-chain" }
+blake3.workspace = true
+serde.workspace = true
+tracing.workspace = true
+thiserror.workspace = true

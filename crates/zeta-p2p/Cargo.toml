@@ -1,0 +1,24 @@
+[package]
+name = "zeta-p2p"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+documentation.workspace = true
+
+[dependencies]
+zeta-common = { path = "../zeta-common" }
+zeta-block = { path = "../zeta-block" }
+zeta-chain = { path = "../zeta-chain" }
+serde.workspace = true
+bincode = { workspace = true, features = ["serde"] }
+blake3.workspace = true
+hex.workspace = true
+rand.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+# tokio is needed for async integration tests

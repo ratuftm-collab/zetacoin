@@ -10,44 +10,45 @@ This specification defines the cryptographic primitives and hashing algorithms u
 
 ## Hash Functions
 
-### SHA-256
+### BLAKE3
 
-Used for general hashing (block hashes, transaction hashes, merkle trees).
-
-```
-hash256(data: &[u8]) -> [u8; 32]
-```
-
-Double SHA-256 is used for certain critical hashes:
+BLAKE3 is the canonical hashing algorithm for Zeta Coin and MUST be used for all consensus-critical hashing operations: block hashes, transaction hashes (txid), Merkle roots, and canonical signing preimages.
 
 ```
-hash256_double(data: &[u8]) -> [u8; 32] {
-    hash256(hash256(data))
-}
+blake3(data: &[u8]) -> [u8; 32]
 ```
 
-### RIPEMD-160
+Notes:
+- Any historical references to SHA-256 or double-SHA256 in older documents are legacy — the runtime implementation and protocol now standardize on BLAKE3.
+- Implementations MUST NOT use SHA-256, RIPEMD-160, or other non-approved hashes for consensus-critical fields.
 
-Used for address generation from public keys.
+### Address payload hashing (BLAKE3)
+
+Addresses are derived from BLAKE3(pubkey). The address payload is defined as the first 20 bytes of the BLAKE3 digest of the public key; the resulting payload is then encoded using Bech32m for human-readable addresses.
 
 ```
-ripemd160(data: &[u8]) -> [u8; 20]
+address_payload = first_20_bytes(BLAKE3(public_key))  // 20 bytes
+address = Bech32m_encode(hrp, address_payload)
 ```
+
+Note: historical specifications that referenced RIPEMD-160 or HASH160 are legacy. The canonical implementation uses BLAKE3 as described above.
 
 ## Digital Signatures
 
-### ECDSA (secp256k1)
+### Ed25519
 
-All transaction signatures use ECDSA with the secp256k1 curve.
+Zeta Coin uses Ed25519 for all digital signatures. Message preimages for signatures MUST be hashed with BLAKE3 prior to signing (i.e., signature_preimage = BLAKE3(canonical_serialization)).
 
-- **Curve**: secp256k1
-- **Signature Format**: (r, s) as 32-byte values
-- **Message Hashing**: SHA-256
+- **Scheme**: Ed25519
+- **Signature Format**: 64-byte Ed25519 signature
+- **Message Hashing**: BLAKE3 preimage
 
 ```
-signature = sign(message_hash: [u8; 32], private_key: [u8; 32]) -> (r, s)
-verify(message_hash: [u8; 32], signature: (r, s), public_key: &[u8]) -> bool
+signature = ed25519_sign(message: &[u8], private_key) -> [u8; 64]
+verify(message: &[u8], signature: &[u8; 64], public_key) -> bool
 ```
+
+Historical note: older documents referenced ECDSA/secp256k1. That is legacy and retained only for historical context; implementations MUST use Ed25519 for signatures.
 
 ## Public Key Formats
 
@@ -64,10 +65,11 @@ verify(message_hash: [u8; 32], signature: (r, s), public_key: &[u8]) -> bool
 ## Address Generation
 
 ```
-address = ripemd160(sha256(public_key))  // 20 bytes
+address_payload = first_20_bytes(BLAKE3(public_key))  // 20 bytes
+address = Bech32m_encode(hrp, address_payload)
 ```
 
-Addresses are typically encoded in Base58Check format for human readability.
+Addresses are encoded using Bech32m for human readability and error detection (not Base58Check). Historical references to RIPEMD-160 or HASH160 are legacy.
 
 ## Key Derivation
 

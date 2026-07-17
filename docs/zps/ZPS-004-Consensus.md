@@ -17,7 +17,7 @@ Miners compete to solve a computational puzzle by finding a nonce value that pro
 ```
 while nonce < u32::MAX {
     header.nonce = nonce
-    block_hash = sha256(serialize(header))
+    block_hash = blake3(serialize(header))
     if block_hash < target {
         return block  // Valid block found
     }

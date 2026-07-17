@@ -68,22 +68,22 @@ impl ForkManager for DefaultForkManager {
         let mut b = current_tip.clone();
 
         while a.header.height > b.header.height {
-            a = index.get_parent(&a).ok_or_else(|| {
+            a = index.get_parent(&a.block_hash()).ok_or_else(|| {
                 ZetaError::ValidationError("missing parent while finding ancestor".into())
             })?;
         }
 
         while b.header.height > a.header.height {
-            b = index.get_parent(&b).ok_or_else(|| {
+            b = index.get_parent(&b.block_hash()).ok_or_else(|| {
                 ZetaError::ValidationError("missing parent while finding ancestor".into())
             })?;
         }
 
         while a.block_hash() != b.block_hash() {
-            a = index.get_parent(&a).ok_or_else(|| {
+            a = index.get_parent(&a.block_hash()).ok_or_else(|| {
                 ZetaError::ValidationError("missing parent while finding ancestor".into())
             })?;
-            b = index.get_parent(&b).ok_or_else(|| {
+            b = index.get_parent(&b.block_hash()).ok_or_else(|| {
                 ZetaError::ValidationError("missing parent while finding ancestor".into())
             })?;
         }

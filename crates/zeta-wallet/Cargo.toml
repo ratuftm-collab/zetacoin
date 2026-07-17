@@ -1,19 +1,39 @@
 [package]
 name = "zeta-wallet"
-version.workspace = true
-edition.workspace = true
-authors.workspace = true
-license.workspace = true
-repository.workspace = true
-documentation.workspace = true
+version = "0.1.0"
+edition = "2021"
+authors = ["Zeta Coin Contributors"]
+license = "MIT OR Apache-2.0"
 
 [dependencies]
-zeta-common = { path = "../zeta-common" }
+# Workspace crates
 zeta-crypto = { path = "../zeta-crypto" }
-zeta-address = { path = "../zeta-address" }
-serde.workspace = true
-serde_json.workspace = true
-thiserror.workspace = true
-tracing.workspace = true
+zeta-common = { path = "../zeta-common" }
+zeta-block = { path = "../zeta-block" }
+zeta-rpc = { path = "../zeta-rpc" }
+
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+zeroize = { workspace = true }
+tracing = { workspace = true }
+
+# Crypto/encryption for keystore
+chacha20poly1305 = "0.10"
+argon2 = "0.4"
+rand = "0.8"
+base64 = "0.21"
+blake3 = "1.4"
+bech32 = "0.8"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["serde", "v4"] }
+
+# HTTP client for RPC
+reqwest = { version = "0.11", features = ["json", "blocking", "rustls-tls"] }
+
+anyhow = "1.0"
 
 [dev-dependencies]
+
+[features]
+default = []

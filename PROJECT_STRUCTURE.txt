@@ -36,8 +36,8 @@ zetacoin/
 │   │   ├── Cargo.toml
 │   │   └── src/
 │   │       ├── lib.rs             # Cryptographic primitives
-│   │       ├── hash.rs            # Hashing functions (SHA256, double SHA256)
-│   │       └── keys.rs            # Key management and signatures
+│   │       ├── hash.rs            # Hashing functions (BLAKE3)
+│   │       └── keys.rs            # Key management (Ed25519) and signatures
 │   │
 │   ├── zeta-block/
 │   │   ├── Cargo.toml

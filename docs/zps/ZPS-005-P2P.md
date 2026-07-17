@@ -54,7 +54,7 @@ Message {
     magic: u32,              // Network magic bytes
     command: [u8; 12],       // Message type
     length: u32,             // Payload length
-    checksum: [u8; 4],       // Double SHA-256 checksum
+    checksum: [u8; 4],       // First 4 bytes of BLAKE3(payload) as checksum
     payload: Vec<u8>,        // Message data
 }
 ```

@@ -30,6 +30,12 @@ zeroize = { workspace = true }
 # Hex encoding used by runtime code
 hex = { workspace = true }
 
+# Mnemonic (BIP-39)
+bip39 = "1"
+
+# SLIP-0010 key derivation for Ed25519 (BIP-32-like for ed25519)
+slip10 = "0.4"
+
 [dev-dependencies]
 
 [package.metadata]

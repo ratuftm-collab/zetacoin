@@ -6,7 +6,7 @@ This document outlines the planned development roadmap for ZetaCoin.
 
 ### Core Infrastructure
 - [x] Project structure and workspace setup
-- [ ] Basic cryptographic primitives (ECDSA, SHA-256)
+- [ ] Basic cryptographic primitives (Ed25519, BLAKE3)
 - [ ] Block structure and validation
 - [ ] Transaction format and signing
 - [ ] Chain state management

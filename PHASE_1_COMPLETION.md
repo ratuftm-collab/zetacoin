@@ -34,46 +34,43 @@ Complete implementation of common types, error handling, and encoding utilities.
 Complete implementation of cryptographic primitives for ZetaCoin.
 
 **Features:**
-- **SHA-256 Hashing:**
-  - `sha256(data: &[u8]) -> Hash256`
-  - `sha256_double(data: &[u8]) -> Hash256`
+- **BLAKE3 Hashing:**
+  - `blake3_hash(data: &[u8]) -> [u8; 32]`
   - Full vector/slice support
-  - Deterministic hashing
+  - Deterministic and high-performance hashing
 
-- **ECDSA Key Management (secp256k1):**
-  - `PrivateKey` - 32-byte secret keys with secure zeroing on drop
-  - `PublicKey` - Compressed/uncompressed public key support
+- **Ed25519 Key Management:**
+  - `PrivateKey` - 32-byte Ed25519 seed with secure zeroing on drop
+  - `PublicKey` - 32-byte Ed25519 public key
   - `KeyPair` - Unified key pair structure
   - Key generation with `PrivateKey::random()`
-  - Hex serialization/deserialization
+  - Hex/bytes serialization/deserialization
 
 - **Digital Signatures:**
-  - `Signature` - DER-encoded ECDSA signatures
+  - Ed25519 signatures (64 bytes)
   - `sign(message: &[u8], private_key: &PrivateKey) -> Result<Signature>`
   - `verify(message: &[u8], sig: &Signature, pub_key: &PublicKey) -> Result<bool>`
-  - Signature hex encoding
 
 **Security Features:**
 - Automatic zeroing of private key memory on drop
-- SHA256(message) before ECDSA signing
+- BLAKE3(canonical_serialization) used as the signing preimage for Ed25519
 - Full signature validation
 - Secure random key generation
 
 **Test Coverage (16 tests, 100% pass rate):**
-- SHA256 empty string, known values, determinism
-- Double SHA256 computation
+- BLAKE3 empty string, known values, determinism
 - Private key generation and validation
 - Public key derivation from private keys
-- Signature creation and verification
+- Signature creation and verification (Ed25519)
 - Cross-signature verification failure
 - Wrong key signature failure
-- Hex round-trip encoding
+- Hex/bytes round-trip encoding
 
 **Files:**
 - `src/lib.rs` - Module organization and exports
-- `src/hash.rs` - SHA256 and double SHA256
+- `src/hash.rs` - BLAKE3 utilities
 - `src/keys.rs` - Key management
-- `src/signature.rs` - Signing and verification
+- `src/signature.rs` - Ed25519 signing/verification
 
 ---
 
@@ -114,9 +111,9 @@ zetacoin/
 │   │   ├── Cargo.toml
 │   │   └── src/
 │   │       ├── lib.rs
-│   │       ├── hash.rs        (SHA256, double SHA256)
-│   │       ├── keys.rs        (PrivateKey, PublicKey, KeyPair)
-│   │       └── signature.rs   (ECDSA signing/verification)
+│   │       ├── hash.rs        (BLAKE3)
+│   │       ├── keys.rs        (PrivateKey, PublicKey, KeyPair - Ed25519)
+│   │       └── signature.rs   (Ed25519 signing/verification)
 │   │
 │   ├── zeta-address/          [STUB]
 │   ├── zeta-transaction/      [STUB]
@@ -159,8 +156,8 @@ serde_json = "1.0"
 thiserror = "1.0"                 # Error handling
 tracing = "0.1"                   # Logging
 tracing-subscriber = "0.3"
-sha2 = "0.10"                     # SHA256 hashing ✓ USED
-secp256k1 = "0.29"               # ECDSA ✓ USED
+blake3 = "1.3"                    # BLAKE3 hashing ✓ USED
+ed25519-dalek = "1.0"           # Ed25519 signatures ✓ USED
 rand = "0.8"                      # Random number generation ✓ USED
 hex = "0.4"                       # Hex encoding ✓ USED
 rocksdb = "0.21"                  # Storage (for later)
@@ -200,15 +197,15 @@ cargo build --release
 
 ## API Examples
 
-### Hash256 Usage
+### Hashing Usage (BLAKE3)
 ```rust
-use zeta_common::Hash256;
+use zeta_common::Hash32;
 
 // Create from bytes
-let hash = Hash256::new([0u8; 32]);
+let hash = Hash32::new([0u8; 32]);
 
-// From slice
-let hash = Hash256::from_slice(&bytes)?;
+// From slice (BLAKE3 digest)
+let hash = Hash32::from_slice(&bytes)?;
 
 // Display as hex
 println!("{}", hash);
@@ -217,13 +214,13 @@ println!("{}", hash);
 let bytes = hash.as_bytes();
 ```
 
-### SHA256 Hashing
+### BLAKE3 Hashing
 ```rust
-use zeta_crypto::sha256;
+use zeta_crypto::blake3_hash;
 
 let data = b"hello world";
-let hash = sha256(data);
-println!("{}", hash);
+let hash = blake3_hash(data);
+println!("{:x?}", hash); // 32-byte BLAKE3 digest
 ```
 
 ### Key Generation and Signing
@@ -248,13 +245,13 @@ assert!(is_valid);
 ## What's Next (Phase 2)
 
 ### Upcoming Tasks
-1. **zeta-address**: Address generation and validation (RIPEMD-160 from public keys)
+1. **zeta-address**: Address generation and validation (BLAKE3 first-20-bytes from public keys, Bech32m encoding)
 2. **zeta-transaction**: Transaction structures, inputs, outputs, validation
 3. **zeta-wallet**: Wallet storage, key management, transaction building
 
 ### Phase 2 Dependencies
 - All Phase 1 components (✓ Complete)
-- Additional cryptography (RIPEMD-160, BIP-32)
+- Additional cryptography (BLAKE3-based address payloads, BIP-32)
 - Database storage layer
 
 ---

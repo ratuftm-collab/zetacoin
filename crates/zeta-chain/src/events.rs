@@ -49,6 +49,42 @@ pub enum BlockEvent {
         new_height: BlockHeight,
     },
 
+    /// A block has been successfully connected to the active chain.
+    BlockConnected {
+        block_hash: Hash256,
+        height: BlockHeight,
+        total_work: u128,
+        timestamp: Timestamp,
+    },
+
+    /// A block has been disconnected from the active chain.
+    BlockDisconnected {
+        block_hash: Hash256,
+        height: BlockHeight,
+        total_work: u128,
+        timestamp: Timestamp,
+    },
+
+    /// A transaction was connected as part of a block.
+    TransactionConnected {
+        txid: Hash256,
+        block_hash: Hash256,
+        height: BlockHeight,
+    },
+
+    /// A transaction was disconnected as part of a block rollback.
+    TransactionDisconnected {
+        txid: Hash256,
+        block_hash: Hash256,
+        height: BlockHeight,
+    },
+
+    /// The chain tip was updated to a new block.
+    ChainTipUpdated {
+        new_tip: Hash256,
+        new_height: BlockHeight,
+    },
+
     /// The chain state was updated as a result of accepting a block.
     ChainStateUpdated {
         block_hash: Hash256,
@@ -80,6 +116,36 @@ impl fmt::Display for BlockEvent {
                 f,
                 "BlockAccepted(hash={}, height={}, total_work={}, timestamp={})",
                 block_hash, height.as_u64(), total_work, timestamp.as_secs()
+            ),
+            BlockEvent::BlockConnected { block_hash, height, total_work, timestamp } => write!(
+                f,
+                "BlockConnected(hash={}, height={}, total_work={}, timestamp={})",
+                block_hash, height.as_u64(), total_work, timestamp.as_secs()
+            ),
+            BlockEvent::BlockDisconnected { block_hash, height, total_work, timestamp } => write!(
+                f,
+                "BlockDisconnected(hash={}, height={}, total_work={}, timestamp={})",
+                block_hash, height.as_u64(), total_work, timestamp.as_secs()
+            ),
+            BlockEvent::TransactionConnected { txid, block_hash, height } => write!(
+                f,
+                "TransactionConnected(txid={}, block_hash={}, height={})",
+                txid,
+                block_hash,
+                height.as_u64()
+            ),
+            BlockEvent::TransactionDisconnected { txid, block_hash, height } => write!(
+                f,
+                "TransactionDisconnected(txid={}, block_hash={}, height={})",
+                txid,
+                block_hash,
+                height.as_u64()
+            ),
+            BlockEvent::ChainTipUpdated { new_tip, new_height } => write!(
+                f,
+                "ChainTipUpdated(new_tip={}, new_height={})",
+                new_tip,
+                new_height.as_u64()
             ),
             BlockEvent::BlockRejected { block_hash, reason } => write!(
                 f,

@@ -1,35 +1,34 @@
-//! ZetaCoin CLI
+mod cli;
+mod commands;
+mod config;
+mod error;
+mod utils;
 
+use crate::cli::{run, Args};
 use clap::Parser;
+use tracing_subscriber::filter::LevelFilter;
 
-#[derive(Parser)]
-#[command(name = "zeta-cli")]
-#[command(about = "ZetaCoin Command Line Interface", long_about = None)]
-struct Args {
-    #[command(subcommand)]
-    command: Option<Commands>,
+fn init_tracing(quiet: bool, verbose: u8) {
+    let level = if quiet {
+        LevelFilter::OFF
+    } else {
+        match verbose {
+            0 => LevelFilter::INFO,
+            1 => LevelFilter::DEBUG,
+            _ => LevelFilter::TRACE,
+        }
+    };
+    let subscriber = tracing_subscriber::fmt().with_max_level(level);
+    let _ = subscriber.try_init();
 }
 
-#[derive(Parser)]
-enum Commands {
-    /// Show node information
-    Info,
-    /// Show blockchain status
-    Status,
-}
-
-fn main() {
+#[tokio::main]
+async fn main() {
     let args = Args::parse();
+    init_tracing(args.quiet, args.verbose);
 
-    match args.command {
-        Some(Commands::Info) => {
-            println!("ZetaCoin v0.1.0-alpha");
-        }
-        Some(Commands::Status) => {
-            println!("Status: Ready");
-        }
-        None => {
-            println!("Use --help for available commands");
-        }
+    if let Err(err) = run(args).await {
+        eprintln!("error: {}", err);
+        std::process::exit(1);
     }
 }

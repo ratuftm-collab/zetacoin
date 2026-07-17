@@ -15,7 +15,7 @@ The block header contains metadata about a block.
 ```
 BlockHeader {
     version: u32,           // Protocol version
-    prev_hash: [u8; 32],   // SHA-256 hash of previous block
+    prev_hash: [u8; 32],   // BLAKE3 hash of previous block
     merkle_root: [u8; 32], // Merkle root of transactions
     timestamp: u64,        // Unix timestamp
     difficulty: u32,       // Proof-of-work difficulty

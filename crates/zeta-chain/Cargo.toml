@@ -16,5 +16,6 @@ zeta-storage = { path = "../zeta-storage" }
 serde.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
+rocksdb.workspace = true
 
 [dev-dependencies]

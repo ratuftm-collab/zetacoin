@@ -6,7 +6,7 @@ use std::str::FromStr;
 use crate::error::ZetaError;
 
 /// 256-bit hash (32 bytes)
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub struct Hash256([u8; 32]);
 
 impl Hash256 {

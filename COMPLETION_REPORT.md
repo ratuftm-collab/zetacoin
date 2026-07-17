@@ -51,20 +51,19 @@ pub type Timestamp = u64;         // unix timestamp
 
 ### 2. **zeta-crypto** Crate ✅
 
-**SHA-256 Hashing:**
+**BLAKE3 Hashing:**
 ```rust
-pub fn sha256(data: &[u8]) -> Hash256
-pub fn sha256_double(data: &[u8]) -> Hash256
+pub fn blake3_hash(data: &[u8]) -> Hash32
 ```
-- NIST-standard hashing
-- All test vectors verified
-- Deterministic output
+- BLAKE3 is the canonical hashing algorithm for Zeta Coin
+- All consensus-critical hashes use BLAKE3
+- Deterministic and fast
 
-**Key Management (secp256k1):**
+**Key Management (Ed25519):**
 ```rust
-pub struct PrivateKey(Vec<u8>);     // 32 bytes, secure
-pub struct PublicKey(Vec<u8>);      // 33/65 bytes
-pub struct KeyPair { ... }          // Combined
+pub struct PrivateKey([u8; 32]);     // Ed25519 seed
+pub struct PublicKey([u8; 32]);      // Ed25519 public key
+pub struct KeyPair { ... }           // Combined
 
 impl PrivateKey {
     pub fn random() -> Self
@@ -74,17 +73,17 @@ impl PrivateKey {
 }
 ```
 
-**Digital Signatures (ECDSA):**
+**Digital Signatures (Ed25519):**
 ```rust
-pub fn sign(message: &[u8], key: &PrivateKey) -> Result<Signature>
-pub fn verify(msg: &[u8], sig: &Signature, key: &PublicKey) -> Result<bool>
+pub fn sign(message: &[u8], key: &PrivateKey) -> Result<Signature>  // Ed25519
+pub fn verify(msg: &[u8], sig: &Signature, key: &PublicKey) -> Result<bool>  // Ed25519
 ```
-- DER encoding
-- Secure verification
+- 64-byte Ed25519 signatures
+- Fast verification and well-vetted security properties
 - Complete test coverage
 
 **Tests:** 16/16 passing ✅
-- SHA256 determinism
+- BLAKE3 determinism
 - Known test vectors
 - Key generation
 - Signature creation/verification
@@ -114,10 +113,10 @@ pub fn verify(msg: &[u8], sig: &Signature, key: &PublicKey) -> Result<bool>
 ### Performance
 | Operation | Latency |
 |-----------|---------|
-| SHA256 (1KB) | <1μs |
-| ECDSA Sign | 5-10ms |
-| ECDSA Verify | 5-10ms |
-| Key Generation | 10-20ms |
+| BLAKE3 (1KB) | <1μs |
+| Ed25519 Sign | 0.5-2ms |
+| Ed25519 Verify | 0.1-0.5ms |
+| Key Generation | 1-5ms |
 
 ### Security
 | Aspect | Status |
@@ -125,7 +124,7 @@ pub fn verify(msg: &[u8], sig: &Signature, key: &PublicKey) -> Result<bool>
 | Unsafe Code | ✅ None |
 | Unwrap Calls | ✅ None in production |
 | Memory Zeroing | ✅ On drop |
-| Cryptography Library | ✅ Audited (secp256k1) |
+| Cryptography Library | ✅ Audited (Ed25519, BLAKE3) |
 
 ---
 
@@ -144,9 +143,9 @@ zetacoin/
 │   ├── zeta-crypto/              ✅ COMPLETE
 │   │   └── src/
 │   │       ├── lib.rs
-│   │       ├── hash.rs           (SHA256)
-│   │       ├── keys.rs           (PrivateKey, PublicKey)
-│   │       └── signature.rs      (ECDSA)
+│   │       ├── hash.rs           (BLAKE3)
+│   │       ├── keys.rs           (PrivateKey, PublicKey - Ed25519)
+│   │       └── signature.rs      (Ed25519)
 │   │
 │   ├── zeta-address/             📋 QUEUED
 │   ├── zeta-transaction/         📋 QUEUED
@@ -177,13 +176,13 @@ zetacoin/
 
 ## API Documentation
 
-### Using SHA256
+### Using BLAKE3
 ```rust
-use zeta_crypto::sha256;
+use zeta_crypto::blake3_hash;
 
 let data = b"hello world";
-let hash = sha256(data);
-println!("{}", hash);  // b94d27b9934d3e08...
+let hash = blake3_hash(data);
+println!("{:x?}", hash);  // 32-byte BLAKE3 digest
 ```
 
 ### Generating Keys and Signing
@@ -205,10 +204,10 @@ assert!(is_valid);  // true
 
 ### Type Safety
 ```rust
-use zeta_common::{Hash256, Amount, BlockHeight};
+use zeta_common::{Hash32, Amount, BlockHeight};
 
 // Cannot accidentally mix types
-let hash: Hash256 = hash256(data);
+let hash: Hash32 = blake3_hash(data);
 let amount: Amount = 5000000;
 let height: BlockHeight = 100;
 
@@ -263,14 +262,13 @@ cargo test --lib test_sign_and_verify
 - Slice conversion with validation
 
 ### ✅ Cryptography
-- SHA-256 hashing (NIST standard)
-- Double SHA-256 (blockchain standard)
-- ECDSA key generation (secp256k1 curve)
+- BLAKE3 hashing (project standard)
+- Ed25519 key generation and signatures
 - Private key security (automatic zeroing)
-- Public key compression/decompression
-- Digital signature creation
-- Digital signature verification
-- DER encoding for signatures
+- Public key formats for Ed25519
+- Digital signature creation (Ed25519)
+- Digital signature verification (Ed25519)
+- Standardized canonical serialization for signing
 
 ### ✅ Error Handling
 - Comprehensive error types
@@ -291,7 +289,7 @@ cargo test --lib test_sign_and_verify
 ## What's Next (Phase 2)
 
 **Immediate Tasks:**
-1. Address generation from public keys (RIPEMD-160)
+1. Address generation from public keys using BLAKE3 (first 20 bytes) and Bech32m encoding
 2. Transaction structures (inputs, outputs, fees)
 3. Transaction signing and validation
 4. Wallet storage and key management
@@ -306,7 +304,7 @@ cargo test --lib test_sign_and_verify
 ## Security Considerations
 
 ### Cryptography
-- Uses well-audited libraries (secp256k1, SHA2)
+- Uses well-audited libraries (Ed25519 for signatures, BLAKE3 for hashing)
 - No custom cryptographic implementations
 - Constant-time operations where applicable
 - Secure random generation

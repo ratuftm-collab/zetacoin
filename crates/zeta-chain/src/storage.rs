@@ -334,7 +334,7 @@ impl BlockIndexStorage for crate::index::MemoryBlockIndex {
         self.get_by_previous_hash(hash)
     }
     fn parent(&self, block: &Block) -> Option<Arc<Block>> {
-        self.get_parent(block)
+        self.get_parent(&block.block_hash())
     }
 }
 
