@@ -7,17 +7,90 @@ edition = "2021"
 # runtime deps (none required)
 
 [dev-dependencies]
+# CLI testing
 assert_cmd = "2"
 predicates = "2"
 tempfile = "3"
 anyhow = "1"
+
+# Serialization
 serde_json = { version = "1", features = ["preserve_order"] }
-# use workspace crates for integration tests
-zeta-cli = { path = "../zeta-cli", package = "zeta-cli" }
+
+# Workspace crates (core, no CLI)
 zeta-wallet = { path = "../zeta-wallet", package = "zeta-wallet" }
+zeta-crypto = { path = "../zeta-crypto", package = "zeta-crypto" }
+zeta-common = { path = "../zeta-common", package = "zeta-common" }
+
+# Testing frameworks
+proptest = "1.4"
+criterion = { version = "0.5", features = ["html_reports"] }
+
+# Async runtime
+tokio = { version = "1.35", features = ["full"] }
+
+# Utilities
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+rand = "0.8"
+hex = "0.4"
+uuid = { version = "1", features = ["v4", "serde"] }
 
 [profile.dev]
 opt-level = 0
 
 [profile.test]
-opt-level = 0
+opt-level = 1
+
+[[test]]
+name = "crypto_flow"
+path = "tests/crypto_flow.rs"
+
+[[test]]
+name = "wallet_flow"
+path = "tests/wallet_flow.rs"
+harness = true
+
+[[test]]
+name = "storage_flow"
+path = "tests/storage_flow.rs"
+harness = true
+
+[[test]]
+name = "transaction_flow"
+path = "tests/transaction_flow.rs"
+harness = true
+
+[[test]]
+name = "mempool_flow"
+path = "tests/mempool_flow.rs"
+harness = true
+
+[[test]]
+name = "block_flow"
+path = "tests/block_flow.rs"
+harness = true
+
+[[test]]
+name = "node_flow"
+path = "tests/node_flow.rs"
+harness = true
+
+[[test]]
+name = "rpc_flow"
+path = "tests/rpc_flow.rs"
+harness = true
+
+[[test]]
+name = "cli_flow"
+path = "tests/cli_flow.rs"
+harness = true
+
+[[test]]
+name = "blockchain_flow"
+path = "tests/blockchain_flow.rs"
+harness = true
+
+[[test]]
+name = "property_tests"
+path = "tests/property_tests.rs"
+harness = true
