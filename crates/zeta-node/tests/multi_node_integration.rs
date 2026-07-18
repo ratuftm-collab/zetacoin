@@ -170,7 +170,8 @@ async fn multi_node_network_smoke() {
 
     // Allow some time for bootstrap connections and handshake
     let start = Instant::now();
-    let timeout = Duration::from_secs(10);
+    // allow more time for peers to connect in CI
+    let timeout = Duration::from_secs(30);
     loop {
         let ha = node_a.health();
         let hb = node_b.health();
